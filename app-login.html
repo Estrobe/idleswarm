@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Signing in · Idle Swarm: Eternal Ascension</title>
+<link rel="icon" href="index.icon.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+	<h1 id="title">Signing in...</h1>
+	<p id="text" class="muted">One moment.</p>
+</main>
+<script>
+// Google sign-in from the Android and PC apps lands here (8 Dec 2026). This page hands the sign-in code to the
+// server under the app's one-time id; the game picks it up when you go back to it (cloud/fame.sql, app_login_put).
+// The code alone can't sign anyone in: it needs a secret that only the game that started the sign-in holds.
+(async () => {
+	const q = new URLSearchParams(location.search);
+	const app = q.get("app") || "", code = q.get("code") || "";
+	const say = (t, s) => { document.getElementById("title").textContent = t; document.getElementById("text").textContent = s; };
+	if (!code || !/^[0-9a-f]{32}$/.test(app)) {
+		say("Sign-in didn't finish", q.get("error_description") || "Go back to Idle Swarm and try again.");
+		return;
+	}
+	history.replaceState(null, "", location.pathname);   // the code stays out of the history
+	try {
+		const r = await fetch("https://zlpjzbkofsskrogashkp.supabase.co/rest/v1/rpc/app_login_put", {
+			method: "POST",
+			headers: { "Content-Type": "application/json", "apikey": "sb_publishable_xjMYsc6qAbTFgT43vTo_XA_rsE_Z-a3" },
+			body: JSON.stringify({ p_id: app, p_code: code }),
+		});
+		if (r.ok && (await r.json()) === true) {
+			say("Signed in", "Go back to Idle Swarm. You can close this page.");
+		} else {
+			say("Sign-in didn't finish", "Go back to Idle Swarm and try again. (" + r.status + ")");
+		}
+	} catch (e) {
+		say("Sign-in didn't finish", "Couldn't reach the server. Check your connection, then go back to Idle Swarm and try again.");
+	}
+})();
+</script>
+</body>
+</html>
